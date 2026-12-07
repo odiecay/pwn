@@ -503,7 +503,24 @@
       await loadScript('../src/afterglow_host.js');
       markPhase('load');
 
-      version.init();
+      try {
+        version.init();
+      } catch (err) {
+        // Not a PlayStation browser (desktop preview etc): a clean notice,
+        // not the failure card.
+        state.done = true;
+        finishTimer();
+        setText('timing', '');
+        setIcon('warn');
+        setHeadline('Wrong device', 'warn');
+        setStatus('open this page in the ps4 browser (firmware 14.00 - 14.02).', 'warn');
+        setHint('');
+        setError('');
+        showBanner('memnotice', false);
+        setButtons(['menu']);
+        setProgress(0);
+        return;
+      }
       state.fw = version.key;
       setText('fw', 'PS4 ' + version.key);
 

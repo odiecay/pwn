@@ -557,14 +557,20 @@
         }
         .card,
         .details-card {
-          padding: 20px 16px;
+          padding: 18px 14px;
         }
         .steps {
-          grid-template-columns: repeat(2, 1fr);
+          gap: 5px;
+        }
+        .steps li {
+          padding: 7px 7px;
+          font-size: 11px;
+        }
+        .steps li strong {
+          font-size: 12px;
         }
         .details-cols {
-          grid-template-columns: 1fr;
-          gap: 8px;
+          gap: 10px;
         }
       }
     </style>
@@ -624,10 +630,6 @@
           <h2>details</h2>
           <button id="hide-details" class="btn ghost small" type="button">hide</button>
         </div>
-
-        <p class="muted">
-          ps4 14.00 - 14.02 &mdash; wobkot primitive, afterglow kernel, goldhen payload.
-        </p>
 
         <ol class="steps" id="progress">
           <li id="step-webkit"><strong>1. browser</strong>webkit primitive</li>
