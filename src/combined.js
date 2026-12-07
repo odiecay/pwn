@@ -63,6 +63,28 @@
     node.style.display = text ? 'block' : 'none';
   }
 
+  // AutoJB4 handshake: tell the always-on companion (which launches this page
+  // through its DNS redirect) when the chain starts, finishes, or fails. The
+  // DNS lookup reaches the companion's DNS server even when the TLS fetch is
+  // blocked, so both signals are sent in parallel (same scheme as Entry4).
+  function notifyAutoJb4(eventName) {
+    const stamp = Date.now();
+    try {
+      const img = new Image();
+      img.src = 'https://autojb4-' + eventName + '.playstation.net/' + stamp + '.png';
+    } catch (err) {
+      // ignore
+    }
+    try {
+      fetch('https://manuals.playstation.net/__autojb4/' + eventName + '?t=' + stamp, {
+        mode: 'no-cors',
+        keepalive: true
+      }).catch(function () {});
+    } catch (err) {
+      // ignore
+    }
+  }
+
   function setIcon(status) {
     const node = el('icon');
     if (node) node.className = 'icon ' + status;
@@ -428,6 +450,7 @@
     }
 
     recordRun(false, message);
+    notifyAutoJb4('fail');
   }
 
   async function run() {
@@ -447,6 +470,7 @@
     setButtons([]);
     resetSteps();
     startTimer();
+    notifyAutoJb4('start');
 
     try {
       // Keep the proven load order. Wobkot's primitive is heap-sensitive, and
@@ -561,6 +585,7 @@
           markAlreadyJailbroken();
           showAlreadyJailbroken();
           recordRun(true, 'already jailbroken');
+          notifyAutoJb4('done');
           return;
         }
         throw new Error('Afterglow did not return a kernel interface');
@@ -595,6 +620,7 @@
       showLog(false);
       markAlreadyJailbroken();
       recordRun(true, '');
+      notifyAutoJb4('done');
       globalThis.afterglow_iface = iface;
     } catch (err) {
       state.kernelTouched = state.kernelTouched || (state.ctx && state.ctx.kernel_touched);
