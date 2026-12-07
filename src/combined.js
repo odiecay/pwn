@@ -12,6 +12,7 @@
   const HISTORY_KEY = 'wobkot.fast.history';
   const ATTEMPT_KEY = 'wobkot.fast.kernelAttempted';
   const ALREADY_KEY = 'wobkot.fast.alreadyJailbroken';
+  const SPRAY_KEY = 'wobkot.fast.sprayDown';
   const BUILD = '27';
 
   const state = {
@@ -570,6 +571,24 @@
       setStatus('Building browser primitive...', 'running');
       setHint('If the browser warns about memory, press OK. It may reload and start again.');
       showBanner('memnotice', true);
+
+      // Self-tuning spray: the first attempt uses the proven 4 MiB buffers. If
+      // the browser reloads mid-spray (the system-memory error), this marker
+      // survives the reload and the retry shrinks the buffers one MiB at a
+      // time until the run no longer trips the browser's heap limit.
+      try {
+        let downs = parseInt(sessionStorage.getItem(SPRAY_KEY) || '0', 10);
+        if (!(downs >= 0)) downs = 0;
+        const mb = Math.max(1, 4 - downs);
+        if (!(globalThis.WOBKOT_SPRAY_LEN >= 0x100000)) {
+          globalThis.WOBKOT_SPRAY_LEN = mb * 1024 * 1024;
+        }
+        sessionStorage.setItem(SPRAY_KEY, String(downs + 1));
+        logger.debug(`[spray] buffers ${globalThis.WOBKOT_SPRAY_LEN >> 20} MiB (retry ${downs})`);
+      } catch (err) {
+        // storage can be unavailable; the default spray stays
+      }
+
       arw.init();
       afterglow_check_arw();
       markPhase('browser');
@@ -697,6 +716,11 @@
       markFailure(err);
     } finally {
       state.busy = false;
+      try {
+        sessionStorage.removeItem(SPRAY_KEY);
+      } catch (err) {
+        // ignore
+      }
       const start = el('start');
       if (start) start.disabled = false;
     }
