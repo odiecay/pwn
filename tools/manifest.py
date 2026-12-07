@@ -89,7 +89,9 @@ def combined_files() -> list[tuple[str, Path]]:
         js("userland.js", SRC / "userland.js"),
         js("afterglow_host.js", SRC / "afterglow_host.js"),
         js("afterglow_bridge.js", SRC / "afterglow_bridge.js"),
-        js("afterglow_fast.js", SRC / "afterglow_fast.js"),
+        # Loaded by the bridge module via a relative ES import (bare URL), not
+        # through loadScript's ?v= query.
+        ("../src/afterglow_fast.js", SRC / "afterglow_fast.js"),
         ("ps4_offsets.js", AFTERGLOW / "ps4_offsets.js"),
         ("int64.js", AFTERGLOW / "int64.js"),
         ("goldhen.bin", AFTERGLOW / "goldhen.bin"),
