@@ -378,6 +378,10 @@
           if (spray === 'fast' || spray === 'original' || spray === 'stable') {
             extra += '&spray=' + spray;
           }
+          var sprayBuf = params.get('spraybuf');
+          if (sprayBuf) {
+            extra += '&spraybuf=' + sprayBuf;
+          }
           var target =
             route.engine === 'combined'
               ? 'afterglow/combined.html?run=1&v=' + Date.now() + extra

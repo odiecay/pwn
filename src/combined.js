@@ -528,6 +528,13 @@
       await loadScript('../src/ps4/impl.js');
       const sprayMode = query().get('spray');
       globalThis.WOBKOT_FAST_SPRAY = sprayMode !== 'original' && sprayMode !== 'stable';
+      const sprayBuf = query().get('spraybuf');
+      const sprayBufMb = sprayBuf ? parseInt(sprayBuf, 10) : 0;
+      if (sprayBufMb >= 1 && sprayBufMb <= 4) {
+        globalThis.WOBKOT_SPRAY_LEN = sprayBufMb * 1024 * 1024;
+      } else {
+        globalThis.WOBKOT_SPRAY_LEN = undefined;
+      }
       await loadScript('../src/userland.js');
       await loadScript('../src/afterglow_host.js');
       markPhase('load');
