@@ -68,6 +68,15 @@
     if (node) node.style.display = show ? 'block' : 'none';
   }
 
+  const STEP_PROGRESS = { webkit: 35, validate: 55, kernel: 80, payload: 100 };
+
+  function setProgress(pct, tone) {
+    const node = el('progress-fill');
+    if (!node) return;
+    node.style.width = (pct || 0) + '%';
+    node.className = 'progress-fill' + (tone ? ' ' + tone : '');
+  }
+
   function setIcon(status) {
     const node = el('icon');
     if (node) node.className = 'icon ' + status;
@@ -93,7 +102,9 @@
 
   function updatePayloadSummary() {
     const payload = selectedPayload();
-    setText('payload-name', payload === 'goldhen' ? 'GoldHEN' : payload === 'hen' ? 'ps4-hen' : 'none');
+    const label = payload === 'goldhen' ? 'GoldHEN' : payload === 'hen' ? 'ps4-hen' : 'none';
+    setText('payload-name', label);
+    setText('payload-meta', 'payload: ' + label);
   }
 
   function setButtons(visible) {
@@ -109,6 +120,9 @@
     if (!node) return;
     node.classList.remove('active', 'done', 'fail', 'skip');
     if (status) node.classList.add(status);
+    if (status === 'done' && STEP_PROGRESS[name]) setProgress(STEP_PROGRESS[name]);
+    else if (status === 'active' && name === 'webkit') setProgress(15);
+    else if (status === 'active' && name === 'kernel') setProgress(60);
   }
 
   function resetSteps() {
@@ -386,6 +400,7 @@
     setHint('Use Run anyway only if you have rebooted the console.');
     setError('');
     setButtons(['run-anyway', 'menu']);
+    setProgress(100, 'done');
     for (const name of ['webkit', 'validate', 'kernel', 'payload']) setStep(name, 'done');
   }
 
@@ -426,6 +441,7 @@
     setError(message);
     showLog(false);
     showBanner('memnotice', false);
+    setProgress(100, 'fail');
 
     if (state.unsafe) {
       setStatus('Do not close this page. Cold boot the console.', 'fail');
@@ -463,6 +479,7 @@
     setButtons([]);
     resetSteps();
     startTimer();
+    setProgress(4);
 
     try {
       // Keep the proven load order. Wobkot's primitive is heap-sensitive, and
@@ -613,6 +630,7 @@
       showLog(false);
       markAlreadyJailbroken();
       recordRun(true, '');
+      setProgress(100, 'done');
       globalThis.afterglow_iface = iface;
     } catch (err) {
       state.kernelTouched = state.kernelTouched || (state.ctx && state.ctx.kernel_touched);
@@ -634,6 +652,7 @@
     setHint('');
     setButtons(['start', 'fallback', 'menu']);
     resetSteps();
+    setProgress(0);
   }
 
   function boot() {

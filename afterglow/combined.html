@@ -43,7 +43,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 4px 2px 18px;
+        padding: 6px 2px 14px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 18px;
       }
       .brand {
         color: var(--bright);
@@ -54,6 +56,17 @@
       .brand span {
         color: var(--accent);
       }
+      .top-meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--dim);
+        font: 12px/1 var(--mono);
+      }
+      .top-meta b {
+        color: var(--fg);
+        font-weight: 600;
+      }
       .badge {
         border: 1px solid var(--line);
         background: var(--panel);
@@ -62,6 +75,28 @@
         border-radius: 999px;
         font: 12px/1 var(--mono);
         white-space: nowrap;
+      }
+      .progress-track {
+        height: 6px;
+        margin: 18px auto 10px;
+        max-width: 420px;
+        border-radius: 999px;
+        background: #0c1116;
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2d587a, var(--accent));
+        transition: width 0.5s ease;
+      }
+      .progress-fill.done {
+        background: linear-gradient(90deg, #285a43, var(--ok));
+      }
+      .progress-fill.fail {
+        background: linear-gradient(90deg, #6a2f2f, var(--bad));
       }
       .hero {
         border: 1px solid var(--line);
@@ -524,7 +559,11 @@
     <div class="wrap">
       <div class="top">
         <div class="brand">WOBKOT <span>+</span> AFTERGLOW</div>
-        <div class="badge" id="fw">PS4</div>
+        <div class="top-meta">
+          <span id="fw">PS4</span>
+          <span>&middot;</span>
+          <span id="payload-meta">payload: GoldHEN</span>
+        </div>
       </div>
 
       <section class="hero">
@@ -539,6 +578,7 @@
 
         <h1 id="headline">Wobkot + Afterglow</h1>
         <div id="status">Starting...</div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
         <div id="timing"></div>
         <div id="hint"></div>
         <div id="memnotice" class="banner warn">
