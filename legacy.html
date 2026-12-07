@@ -1,11 +1,18 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
       html,
       body {
         height: 100%;
-        margin: 0;
+        background: #09090b;
       }
       #console {
         width: 100%;
@@ -14,14 +21,14 @@
         padding: 20px;
         font-size: 12px;
         overflow: auto;
-        box-sizing: border-box;
-        font-family: 'Lucida Console', 'Courier New', 'Menlo';
-        background-color: #131416;
-        color: #c1c2c5;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        background-color: #09090b;
+        color: #71717a;
+        text-transform: lowercase;
       }
     </style>
     <script src="src/main.js?v=26" defer></script>
-    <title>Wobkot Legacy - PS4 9.00-11.52 / PS5</title>
+    <title>wobkot legacy - ps4 9.00-11.52 / ps5</title>
   </head>
   <body>
     <pre id="console"></pre>

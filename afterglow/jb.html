@@ -12,19 +12,19 @@
          shared stylesheet; this one may not. -->
     <style>
       :root {
-        --bg: #0b0d10;
-        --panel: #0e1116;
-        --sunk: #11151b;
-        --line: #1e2732;
-        --fg: #c8ced8;
-        --bright: #e6ebf2;
-        --dim: #7c8798;
-        --faint: #4d5765;
-        --ok: #7fd0a0;
-        --bad: #d08a7f;
-        --warn: #d8c07f;
-        --sans: "Segoe UI", system-ui, sans-serif;
-        --mono: Consolas, "DejaVu Sans Mono", monospace;
+        --bg: #09090b;
+        --panel: #111113;
+        --sunk: #0c0c0e;
+        --line: #222226;
+        --fg: #fafafa;
+        --bright: #fafafa;
+        --dim: #71717a;
+        --faint: #3f3f46;
+        --ok: #6ee7a0;
+        --bad: #f87171;
+        --warn: #e9d58a;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
       * {
         box-sizing: border-box;
@@ -37,25 +37,24 @@
         background: var(--bg);
         color: var(--fg);
         font: 15px/1.45 var(--sans);
+        text-transform: lowercase;
+        -webkit-font-smoothing: antialiased;
       }
       #brand {
-        padding: 8px 10px;
+        padding: 14px 24px;
         border-bottom: 1px solid var(--line);
-        background: var(--panel);
-        text-align: center;
+        background: var(--bg);
+        text-align: left;
       }
       #brand b {
         color: var(--bright);
         font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
+        font-weight: 600;
+        letter-spacing: -0.01em;
       }
-      /* The live heap readout sits in the flow under the bar. Nothing here
-         scrolls the document itself, so it stays in view without being
-         positioned over the wordmark. */
       #ramBox {
         overflow: hidden;
-        padding: 5px 10px;
+        padding: 5px 24px;
         border-bottom: 1px solid var(--line);
         background: var(--sunk);
         color: var(--ok);
@@ -63,8 +62,6 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      /* Running: a spinner under the bar. jb.js switches the body to .done,
-         .fail or .log. */
       #spin {
         position: fixed;
         top: calc(50% + 20px);
@@ -92,6 +89,7 @@
         text-align: center;
         font-size: 16px;
         letter-spacing: 0.5px;
+        color: var(--fg);
       }
       #state,
       #out {
@@ -110,8 +108,6 @@
         font-weight: 700;
         letter-spacing: 2px;
       }
-      /* ?log=1 -- the full step log. Laid out with flex rather than by
-         subtracting a header height from 100vh. */
       body.log {
         display: flex;
         flex-direction: column;
@@ -132,7 +128,7 @@
         display: block;
         margin: 0 0 8px;
         font-size: 22px;
-        font-weight: 700;
+        font-weight: 600;
       }
       body.log #out {
         display: block;
@@ -141,18 +137,16 @@
         overflow-y: auto;
         padding: 10px 12px;
         border: 1px solid var(--line);
-        border-radius: 5px;
         background: var(--sunk);
         font: 12px/1.45 var(--mono);
         white-space: pre-wrap;
       }
-      /* The retry notice, raised by jb.js when the chain throws or stalls. */
       .notice {
         margin: 1em 0;
         padding: 0.7em 1em;
-        border: 2px solid #e66;
-        background: #2a1414;
-        color: #f99;
+        border: 2px solid var(--bad);
+        background: #221010;
+        color: var(--bad);
         font: 700 20px/1.4 var(--sans);
       }
       .byline {
@@ -174,7 +168,7 @@
         color: var(--warn);
       }
       code {
-        color: #9fb3d0;
+        color: var(--dim);
       }
     </style>
   </head>

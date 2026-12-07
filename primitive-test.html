@@ -3,156 +3,190 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Wobkot self-test</title>
+    <title>wobkot self-test</title>
     <style>
-      :root {
-        --bg: #0a0c0f;
-        --panel: #0f1318;
-        --panel2: #121820;
-        --line: #1e2833;
-        --fg: #c9d1dc;
-        --bright: #eef3f9;
-        --dim: #7d8a9a;
-        --ok: #7fe0a8;
-        --bad: #ff9b8f;
-        --warn: #e9cf8a;
-        --accent: #8fc7ff;
-        --sans: "Segoe UI", system-ui, sans-serif;
-        --mono: Consolas, "DejaVu Sans Mono", monospace;
-      }
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
-      }
-      html,
-      body {
         margin: 0;
-        min-height: 100%;
-        background: radial-gradient(1200px 600px at 50% -10%, #12202c 0%, var(--bg) 55%);
-        color: var(--fg);
-        font: 16px/1.45 var(--sans);
+        padding: 0;
+        transition: none !important;
       }
-      .wrap {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 20px 16px 40px;
+      :root {
+        --bg: #09090b;
+        --panel: #111113;
+        --border: #222226;
+        --text: #fafafa;
+        --muted: #71717a;
+        --dim: #3f3f46;
+        --ok: #6ee7a0;
+        --bad: #f87171;
+        --warn: #e9d58a;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
-      .top {
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        min-height: 100vh;
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        line-height: 1.5;
+        text-transform: lowercase;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        display: flex;
         justify-content: space-between;
-        gap: 12px;
-        padding: 6px 2px 18px;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
       }
       .brand {
-        color: var(--bright);
-        font-weight: 800;
-        letter-spacing: 0.14em;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
       }
-      .brand span {
-        color: var(--accent);
+      .brand-icon {
+        position: relative;
+        display: block;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--text);
+        background: transparent;
       }
-      .badge {
-        border: 1px solid var(--line);
+      .brand-icon::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        background: var(--text);
+        animation: brand-blink 2.4s ease-in-out infinite;
+      }
+      @keyframes brand-blink {
+        0%,
+        70% {
+          opacity: 1;
+        }
+        85%,
+        100% {
+          opacity: 0.15;
+        }
+      }
+      .header-meta {
+        font-size: 13px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 16px 20px;
+      }
+      .panel {
+        width: 100%;
         background: var(--panel);
-        color: var(--dim);
-        padding: 6px 10px;
-        border-radius: 999px;
-        font: 12px/1 var(--mono);
-      }
-      .hero {
-        border: 1px solid var(--line);
-        background: linear-gradient(180deg, var(--panel2), var(--panel));
-        border-radius: 14px;
-        padding: 24px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--border);
+        padding: 26px;
       }
       h1 {
         margin: 0 0 6px;
-        font-size: clamp(24px, 4vw, 32px);
-        line-height: 1.1;
-        color: var(--bright);
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
       }
       #status {
-        min-height: 24px;
-        color: var(--dim);
-        font-size: 15px;
+        min-height: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 14px;
       }
       #status.running {
-        color: var(--accent);
+        color: var(--text);
       }
       #status.done {
         color: var(--ok);
-        font-weight: 700;
       }
       #status.fail {
         color: var(--bad);
-        font-weight: 700;
       }
       .muted {
-        color: var(--dim);
-        margin: 10px 0 14px;
+        color: var(--muted);
+        margin: 0 0 12px;
         max-width: 70ch;
+        font-size: 13px;
       }
       .warn {
         color: var(--warn);
-        margin: 10px 0 16px;
+        margin: 0 0 14px;
         max-width: 70ch;
-        font-size: 14px;
+        font-size: 13px;
       }
       .checks {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 8px;
         list-style: none;
-        padding: 0;
-        margin: 16px 0;
+        margin: 0 0 16px;
       }
       .checks li {
-        border: 1px solid var(--line);
-        background: #0c1116;
-        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--bg);
         padding: 10px 12px;
         color: var(--dim);
-        font-size: 13px;
+        font-size: 12px;
       }
       .checks li strong {
         display: block;
-        color: var(--fg);
-        font-size: 14px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
         margin-bottom: 2px;
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        margin-top: 18px;
       }
-      .btn {
-        display: inline-block;
-        border: 1px solid #2b3a4b;
-        background: #151f2a;
-        color: var(--bright);
-        padding: 12px 16px;
-        border-radius: 8px;
-        font: 15px/1 var(--sans);
+      button.btn {
+        background: var(--text);
+        color: var(--bg);
+        border: 1px solid var(--text);
+        padding: 10px 16px;
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 500;
         cursor: pointer;
+        text-transform: lowercase;
+      }
+      a.btn {
+        display: inline-block;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        padding: 10px 16px;
+        font-size: 13px;
         text-decoration: none;
       }
-      .btn:hover {
-        background: #1b2835;
-      }
-      .btn.primary {
-        border-color: #36735a;
-        background: #123426;
-        color: #c3f2d7;
+      a.btn:hover {
+        border-color: var(--muted);
       }
       .btn.ghost {
-        background: transparent;
-        color: var(--dim);
+        border-color: transparent;
+        color: var(--muted);
+      }
+      .btn.ghost:hover {
+        color: var(--text);
       }
       #log-wrap {
-        margin-top: 18px;
+        margin-top: 14px;
         display: none;
       }
       #console {
@@ -160,37 +194,39 @@
         height: 36vh;
         min-height: 200px;
         margin: 0;
-        padding: 14px;
+        padding: 12px;
         overflow: auto;
-        background: #07090c;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        color: #b8c2ce;
-        font: 12px/1.45 var(--mono);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font: 11px/1.45 var(--mono);
         white-space: pre-wrap;
       }
       .foot {
         display: flex;
         flex-wrap: wrap;
-        gap: 14px;
+        gap: 10px;
         justify-content: space-between;
-        color: #5f6b79;
-        font-size: 12px;
-        margin-top: 18px;
+        color: var(--dim);
+        font-size: 11px;
+        margin-top: 10px;
+        padding: 0 4px;
       }
       .foot a {
-        color: var(--dim);
+        color: var(--muted);
         text-decoration: none;
       }
       .foot a:hover {
-        color: var(--accent);
+        color: var(--text);
       }
       @media (max-width: 680px) {
-        .wrap {
-          padding: 12px 10px 28px;
+        header {
+          flex-wrap: wrap;
+          gap: 12px;
+          padding: 14px 16px;
         }
-        .hero {
-          padding: 18px;
+        .panel {
+          padding: 18px 14px;
         }
         .checks {
           grid-template-columns: 1fr;
@@ -199,51 +235,54 @@
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <div class="top">
-        <div class="brand">WOBKOT <span>SELF-TEST</span></div>
-        <div class="badge">PS4</div>
+    <header>
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span>wobkot <span style="color: var(--muted)">self-test</span></span>
       </div>
+      <div class="header-meta">ps4</div>
+    </header>
 
-      <section class="hero">
-        <h1>Wobkot self-test</h1>
-        <div id="status">Ready.</div>
+    <main>
+      <section class="panel">
+        <h1>wobkot self-test</h1>
+        <div id="status">ready.</div>
 
         <p class="muted">
-          Builds Wobkot's browser primitive and checks the WebKit offsets. It
+          builds wobkot's browser primitive and checks the webkit offsets. it
           does not touch the kernel and does not load a payload.
         </p>
 
         <ul class="checks">
-          <li><strong>Browser</strong>ARW read/write</li>
-          <li><strong>Gadgets</strong>WebKit bytes</li>
-          <li><strong>Bases</strong>libc / libkernel</li>
-          <li><strong>ROP</strong>pivot + getpid</li>
+          <li><strong>browser</strong>arw read/write</li>
+          <li><strong>gadgets</strong>webkit bytes</li>
+          <li><strong>bases</strong>libc / libkernel</li>
+          <li><strong>rop</strong>pivot + getpid</li>
         </ul>
 
         <p class="warn">
-          This grooms the WebKit heap. Close and reopen the browser before
+          this grooms the webkit heap. close and reopen the browser before
           running the real chain.
         </p>
 
         <div class="actions">
-          <button id="start" class="btn primary" type="button">Run self-test</button>
-          <a class="btn" href="afterglow/index.html">Afterglow</a>
-          <a class="btn ghost" href="index.html?menu=1">Menu</a>
-          <button id="toggle-log" class="btn ghost" type="button">Show log</button>
+          <button id="start" class="btn" type="button">run self-test</button>
+          <a class="btn" href="afterglow/index.html">afterglow</a>
+          <a class="btn ghost" href="index.html?menu=1">menu</a>
+          <button id="toggle-log" class="btn ghost" type="button">show log</button>
         </div>
 
         <div id="log-wrap"><pre id="console"></pre></div>
       </section>
 
       <div class="foot">
-        <span>Wobkot: MIT, ufm42 &nbsp; Afterglow: AGPL-3.0, well0nez</span>
+        <span>wobkot: mit, ufm42 &nbsp; afterglow: agpl-3.0, well0nez</span>
         <span>
           <a href="index.html?menu=1">menu</a>
-          &nbsp; <a href="afterglow/index.html">Afterglow</a>
+          &nbsp; <a href="afterglow/index.html">afterglow</a>
         </span>
       </div>
-    </div>
+    </main>
 
     <script src="src/primitive_test.js?v=26" defer></script>
   </body>
