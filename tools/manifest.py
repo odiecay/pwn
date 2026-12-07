@@ -66,22 +66,30 @@ def combined_build() -> str | None:
 
 
 def combined_files() -> list[tuple[str, Path]]:
-    """(manifest URL relative to afterglow/, local path) for the fast path."""
+    """(manifest URL relative to afterglow/, local path) for the fast path.
+
+    Every src/*.js entry carries the same ?v=BUILD query that combined.js's
+    loadScript() appends, so the cached page's exact request URLs match.
+    """
     build = combined_build()
     if not build:
         raise SystemExit("combined.js has no BUILD constant")
+
+    def js(name: str, path: Path) -> tuple[str, Path]:
+        return (f"../src/{name}?v={build}", path)
+
     entries: list[tuple[str, Path]] = [
         ("../index.html", ROOT / "index.html"),
         ("combined.html", AFTERGLOW / "combined.html"),
-        (f"../src/combined.js?v={build}", SRC / "combined.js"),
-        ("../src/logger.js", SRC / "logger.js"),
-        ("../src/strategy.js", SRC / "strategy.js"),
-        ("../src/misc.js", SRC / "misc.js"),
-        ("../src/ps4/impl.js", SRC / "ps4" / "impl.js"),
-        ("../src/userland.js", SRC / "userland.js"),
-        ("../src/afterglow_host.js", SRC / "afterglow_host.js"),
-        ("../src/afterglow_bridge.js", SRC / "afterglow_bridge.js"),
-        ("../src/afterglow_fast.js", SRC / "afterglow_fast.js"),
+        js("combined.js", SRC / "combined.js"),
+        js("logger.js", SRC / "logger.js"),
+        js("strategy.js", SRC / "strategy.js"),
+        js("misc.js", SRC / "misc.js"),
+        js("ps4/impl.js", SRC / "ps4" / "impl.js"),
+        js("userland.js", SRC / "userland.js"),
+        js("afterglow_host.js", SRC / "afterglow_host.js"),
+        js("afterglow_bridge.js", SRC / "afterglow_bridge.js"),
+        js("afterglow_fast.js", SRC / "afterglow_fast.js"),
         ("ps4_offsets.js", AFTERGLOW / "ps4_offsets.js"),
         ("int64.js", AFTERGLOW / "int64.js"),
         ("goldhen.bin", AFTERGLOW / "goldhen.bin"),
