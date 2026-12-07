@@ -2,7 +2,7 @@
   "upstream": "https://github.com/well0nez/afterglow-web",
   "commit": "587c00a564c4765b78ab413e400a392efdd9a780",
   "date": "2026-11-14T01:35:49Z",
-  "vendored_at": "2026-11-20T04:44:27+00:00",
+  "vendored_at": "2026-12-07T05:15:05+00:00",
   "files": {
     ".nojekyll": {
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -25,12 +25,12 @@
       "size": 5835
     },
     "afterglow.js": {
-      "sha256": "550a60485113a8b14def5ef856786b0b3b709d0322072ae5ad36be934759b74e",
+      "sha256": "ef31db7c8894a2256f1223a483078c0ad5ae3b3d10e3ea87429798af4af8fa9b",
       "size": 101210
     },
     "cache.appcache": {
-      "sha256": "ed89ad464d628fa7463bf56a7360dc6ed1bce14558db6cdfc7578c9d46cda14c",
-      "size": 1273
+      "sha256": "04ef4e46fed15f9ae24987d7dd526107e755c84649453149b766989744ce97ad",
+      "size": 1274
     },
     "core.js": {
       "sha256": "ca9f4676176f50bd46320bc7fc815c16e8f4c13289b00ac4a34b31e8d0301e8d",

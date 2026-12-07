@@ -18,6 +18,7 @@
     busy: false,
     done: false,
     armed: false,
+    tapToStart: false,
     started: 0,
     step: null,
     fw: '',
@@ -295,7 +296,7 @@
       return;
     }
 
-    for (const entry of history.slice(0, 8)) {
+    for (const entry of history.slice(0, 1)) {
       const row = document.createElement('div');
       row.className = 'run-row';
 
@@ -466,6 +467,9 @@
     if (state.busy || state.done) return;
 
     state.busy = true;
+    state.tapToStart = false;
+    const card = el('card');
+    if (card) card.classList.remove('tappable');
     state.kernelTouched = false;
     state.unsafe = false;
     state.alreadyJailbroken = false;
@@ -648,11 +652,14 @@
   function ready() {
     setIcon('idle');
     setHeadline('Ready', '');
-    setStatus('Press Start.', 'idle');
+    setStatus('tap to start.', 'idle');
     setHint('');
-    setButtons(['start', 'fallback', 'menu']);
+    setButtons([]);
     resetSteps();
     setProgress(0);
+    state.tapToStart = true;
+    const card = el('card');
+    if (card) card.classList.add('tappable');
   }
 
   function boot() {
@@ -668,10 +675,14 @@
 
     restorePayload();
 
-    el('start').addEventListener('click', (event) => {
-      event.preventDefault();
-      run();
-    });
+    // In manual (menu) mode the whole card is the start control: tap anywhere.
+    const onClick = function () {
+      if (state.tapToStart) run();
+    };
+    const card = el('card');
+    const iconEl = el('icon');
+    if (card) card.addEventListener('click', onClick);
+    if (iconEl) iconEl.addEventListener('click', onClick);
 
     el('retry').addEventListener('click', (event) => {
       event.preventDefault();

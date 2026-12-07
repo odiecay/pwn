@@ -104,6 +104,12 @@
         padding: 28px;
         text-align: center;
       }
+      .card.tappable {
+        cursor: pointer;
+      }
+      .card.tappable:hover {
+        border-color: var(--muted);
+      }
       .icon {
         position: relative;
         width: 56px;
@@ -526,19 +532,15 @@
         font: 11px/1.45 var(--mono);
         white-space: pre-wrap;
       }
-      .stack {
-        color: var(--dim);
-        font: 12px/1.4 var(--mono);
-        text-align: center;
-      }
       .foot {
         display: flex;
         flex-wrap: wrap;
-        gap: 14px;
+        gap: 10px;
         justify-content: space-between;
         color: var(--dim);
-        font-size: 12px;
-        margin-top: 16px;
+        font-size: 11px;
+        margin-top: 4px;
+        padding: 0 4px;
       }
       .foot a {
         color: var(--muted);
@@ -581,7 +583,7 @@
     </header>
 
     <main>
-      <section class="card">
+      <section id="card" class="card">
         <div id="icon" class="icon running">
           <div class="ring"></div>
           <span class="glyph dots">&hellip;</span>
@@ -602,7 +604,6 @@
         </div>
 
         <div class="actions">
-          <button id="start" class="btn" type="button" style="display: none">start</button>
           <button id="retry" class="btn" type="button" style="display: none">reload and retry</button>
           <a id="fallback" class="btn" href="index.html" style="display: none">afterglow</a>
           <button id="run-anyway" class="btn" type="button" style="display: none">run anyway</button>
@@ -625,9 +626,7 @@
         </div>
 
         <p class="muted">
-          ps4 14.00 - 14.02. wobkot builds a read/write primitive in the browser
-          process; afterglow runs the kernel exploit and starts a payload
-          (goldhen by default). nothing is installed; reboot clears it.
+          ps4 14.00 - 14.02 &mdash; wobkot primitive, afterglow kernel, goldhen payload.
         </p>
 
         <ol class="steps" id="progress">
@@ -654,30 +653,22 @@
         </div>
 
         <p class="note">
-          close games and save first. one kernel attempt per boot; reboot after a
-          failure. on 14.02 the browser can warn that it is out of system memory
-          during the browser stage &mdash; press ok. it may reload the page; let it
-          start again. that is the webkit spray reaching the browser's heap
-          limit. don't close the tab yourself while it is working.
+          close games &amp; save first. one attempt per boot &mdash; reboot after a
+          failure. memory prompt &rarr; press ok.
         </p>
 
         <div class="actions left">
           <button id="toggle-log" class="btn ghost small" type="button">show log</button>
+          <a class="btn ghost small" href="index.html">afterglow fallback</a>
         </div>
         <div id="log-wrap"><pre id="console"></pre></div>
       </section>
 
-      <div class="stack">wobkot browser primitive &middot; afterglow kernel exploit &middot; goldhen payload</div>
     </main>
 
     <footer id="foot" class="foot">
       <span>wobkot: mit, ufm42 &nbsp; afterglow: agpl-3.0, well0nez</span>
-      <span>
-        <a href="index.html">afterglow</a>
-        &nbsp; <a href="../primitive-test.html">self-test</a>
-        &nbsp; <a href="../index.html?menu=1">menu</a>
-        &nbsp; <a href="https://github.com/odiecay/pwn">source</a>
-      </span>
+      <span><a href="https://github.com/odiecay/pwn">source</a></span>
     </footer>
 
     <script src="../src/combined.js?v=26" defer></script>
