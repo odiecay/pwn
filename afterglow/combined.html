@@ -96,6 +96,18 @@
       }
       .icon.running .ring {
         display: block;
+        animation: pulse 1.6s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(56, 141, 209, 0.45);
+        }
+        70% {
+          box-shadow: 0 0 0 16px rgba(56, 141, 209, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(56, 141, 209, 0);
+        }
       }
       .icon .glyph {
         display: none;
@@ -277,6 +289,21 @@
         white-space: pre-wrap;
         word-break: break-word;
       }
+      .banner {
+        display: none;
+        margin: 14px auto 0;
+        max-width: 640px;
+        padding: 11px 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.45;
+        text-align: center;
+      }
+      .banner.warn {
+        border: 1px solid #6a5a2f;
+        background: #1c1710;
+        color: #f0d9a0;
+      }
       #details {
         display: none;
       }
@@ -379,6 +406,7 @@
         border-color: #2d587a;
         background: #0e1a24;
         color: var(--accent);
+        box-shadow: 0 0 18px rgba(56, 141, 209, 0.18);
       }
       .steps li.done {
         border-color: #285a43;
@@ -513,6 +541,10 @@
         <div id="status">Starting...</div>
         <div id="timing"></div>
         <div id="hint"></div>
+        <div id="memnotice" class="banner warn">
+          If the browser warns about system memory, press <b>OK</b> &mdash;
+          the page may reload and continue on its own.
+        </div>
 
         <div class="actions">
           <button id="start" class="btn primary" type="button" style="display: none">Start</button>
