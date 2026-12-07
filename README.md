@@ -22,41 +22,25 @@ PS5                 Wobkot PS5 chain (upstream support)
 
 ## Screenshots
 
-![Hub](screenshots/hub.png)
-
-![Run page](screenshots/run-page.png)
-
-![Running](screenshots/run-running.png)
-
-![Jailbroken](screenshots/run-success.png)
-
-![Already jailbroken](screenshots/run-already.png)
-
-![Stopped](screenshots/run-fail.png)
-
-![Details](screenshots/run-details.png)
-
-![Self-test](screenshots/self-test.png)
-
-![Diagnostics](screenshots/diagnostics.png)
-
-The state images are the same page at 1280x720; they show the UI states, not
-hardware captures.
+The screenshots in this folder show an earlier revision of the UI. The current
+look is a single dark theme across every page (near-black zinc panels, square
+corners, lowercase type, a 2 px progress line) — see
+`afterglow/combined.html` on a desktop with `?console=4&fw=14.02` to preview.
 
 ## UI references
 
-These public hosts were used as layout references only; no assets or code were
-copied from them:
+The theme's visual language follows the Entry4 host
+(https://e4.alexutzu.pro/auto): header brand bar with firmware/payload meta,
+one centred state card, thin progress track, white-on-black square buttons.
+Layout references only; no assets or code were copied.
 
-- GamerHack host: https://gamerhack.github.io/g2all/ - simple loading line and
-  one status area instead of a dashboard
-- psx8 PSPulse: https://github.com/psx8/psx8.github.io - host selector flow
 - Afterglow web host: https://github.com/well0nez/afterglow-web - the kernel
   stage this build vendors
 
 The run page follows that pattern: one big status line, then a green check or
 red X. The technical steps, payload choice, recent runs and log live behind
-**Details**.
+**Details**. In manual mode the card itself is the start control (tap anywhere);
+from the hub on a console the chain starts on its own.
 
 ## What changed from upstream Wobkot
 
@@ -66,10 +50,20 @@ red X. The technical steps, payload choice, recent runs and log live behind
   `cache.appcache`, payloads and patch sets.
 - Added the chain (`afterglow/combined.html` + `src/combined.js`) that
   runs Wobkot's WebKit primitive and Afterglow's kernel stage. It starts
-  immediately from the root URL, shows four progress stages, hides the full log
-  behind a toggle, and falls back to the proven engine on a safe miss.
+  immediately from the root URL, shows four progress stages and per-phase
+  timings, hides the full log behind a toggle, and falls back to the proven
+  engine on a safe miss.
 - Added the adapter (`src/afterglow_host.js`) with byte-level gadget checks,
   base prechecks and a ROP pivot precheck.
+- Ported upstream Wobkot's gadget pre-warm (success-rate fix): every WebKit
+  gadget the kernel stage ROPs against is touched through the userland ARW
+  first, so the kernel context's page tables are warm.
+- The spray buffers default to 3 MiB with a self-tuning ladder (down to 1 MiB
+  after memory-error reloads) and a one-shot 4 MiB rescue if the groom misses.
+- Offline caching for the fast path (`afterglow/combined.appcache`): after the
+  first load, runs no longer need the network for the chain files.
+- PS5 support tracks upstream Wobkot (`src/ps5/impl.js` and `relapse.js`),
+  including the offline leak fix.
 - Added the safe self-test (`primitive-test.html`), diagnostics (`diag.html`),
   a no-cache HTTP server (`host.py`) and the maintenance checks under `tools/`.
 - Retired the legacy Lapse path above PS4 11.52, since those firmwares are
@@ -108,21 +102,30 @@ a **3.7 s** run with the vectorised fill. A memory prompt adds about a second
 instead of overlapping the kernel. The remaining time is Afterglow's kernel
 exploit.
 
-The vectorised ARW fill is now the default on 14.x: native `TypedArray.set`
+The vectorised ARW fill is the default on 14.x: native `TypedArray.set`
 instead of the per-pair JS loop. The 16 KiB pattern buffer is allocated at
-script load, before the 4 MiB spray buffers, outside the critical `fakeobj`
+script load, before the spray buffers, outside the critical `fakeobj`
 window. The old loop is still available at `?spray=original` (or
 `?spray=stable`), and the run log records `spray=fast` or `spray=original`.
 If a particular console shows instability with the fast fill, use the opt-out;
 the bytes written are identical.
 
-On 14.02 the browser can show **"there is not enough free system memory"**
-during the browser stage. This is Wobkot's spray reaching the browser's heap
-limit; press **OK**. The browser may reload the page and start again; let it.
-The page keeps its own heap small: the live log is buffered off-DOM, and the
-payload is prefetched only after the spray, when its temporary buffer no longer
-competes with the primitive. In practice the reload path is resilient — it has
-recovered after two memory prompts on the same boot.
+The spray buffers default to **3 MiB** each on the fast path (4 MiB is the
+proven ceiling). The smaller default keeps the peak heap under the browser's
+limit, which avoids the system-memory prompt on most consoles. The size is
+self-tuning: if the browser reloads mid-spray (the memory error), the retry
+shrinks one MiB at a time, and if the heap groom misses at a smaller size the
+page retries once at the proven 4 MiB before reporting a failure.
+`?spraybuf=N` (N = MiB, 1-4) forces a size manually for experiments; the
+default is recommended.
+
+On 14.02 the browser can still show **"there is not enough free system memory"**
+if the first spray crosses the heap limit on a particular boot. Press **OK**:
+the browser reloads the page, the next attempt uses smaller buffers, and the
+page keeps going. In practice the reload path is resilient and lands on the
+second try. The page also keeps its own heap small: the live log is buffered
+off-DOM, and the payload is prefetched only after the spray, when its temporary
+buffer no longer competes with the primitive.
 
 The run page records the last attempts locally and `host.py` prints one
 `[PS4] RUN ok=... sec=...` line per completed run. Newer runs add a phase split:
@@ -175,8 +178,10 @@ after an update, go to the repository root URL rather than reusing the tab.
    `getpid()` as the first ROP execution. The frame check treats `+0x10` as an
    opaque saved slot; on 14.02 it is a JavaScript value, not a frame pointer.
 7. Loads Afterglow through `src/afterglow_bridge.js`, gives it a small adapter
-   (`sc`, `bufAddr`, `p`, `keepAlive`), and runs its kernel stage.
-8. Afterglow loads `goldhen.bin`, `hen.bin`, or no payload.
+   (`sc`, `bufAddr`, `p`, `keepAlive`), and pre-warms every WebKit gadget the
+   kernel stage will ROP against through the userland ARW.
+8. Runs the kernel stage.
+9. Afterglow loads `goldhen.bin`, `hen.bin`, or no payload.
 
 No kernel address is written until steps 3-6 pass. A failed validation is a
 normal page error, not a kernel crash. The main remaining risk is the WebKit
@@ -191,17 +196,19 @@ primitive-test.html         safe WebKit primitive self-test
 diag.html                   file/server diagnostics
 start.cmd                   Windows: start the host
 check.cmd                   Windows: run the static checks
-afterglow/                  vendored Afterglow engine, unmodified
-afterglow/combined.html     chain UI
+afterglow/                  vendored Afterglow engine (theme restyled)
+afterglow/combined.html     chain UI (the fast path)
+afterglow/cache.appcache    offline cache: vendored engine
+afterglow/combined.appcache offline cache: hub, run page, chain scripts, payloads
 src/strategy.js             one firmware -> engine routing table
 src/combined.js             chain loader
 src/afterglow_host.js       Wobkot -> Afterglow adapter + validation
-src/afterglow_bridge.js     ES-module bridge
+src/afterglow_bridge.js     ES-module bridge (+ offsets export for the pre-warm)
 src/afterglow_fast.js       generated fast module (bulk payload copy)
 src/main.js                 legacy Wobkot entry point
 tools/check.py              static checks
 tools/build_fast_engine.py  regenerate src/afterglow_fast.js
-tools/manifest.py           rebuild/verify afterglow/cache.appcache
+tools/manifest.py           rebuild/verify both cache manifests
 tools/update_afterglow.py   check/update the vendored Afterglow engine
 ```
 
@@ -224,10 +231,11 @@ py tools/check.py
 ```
 
 `--apply` refuses to overwrite local changes unless `--force` is given.
-`afterglow/cache.appcache` must be regenerated after any edit inside
-`afterglow/`; `tools/manifest.py --write` does that in the same format as
-Afterglow's `make-manifest.sh`. Use `--force` only when you intentionally
-changed a vendored file and want upstream to replace it.
+Both `afterglow/cache.appcache` and `afterglow/combined.appcache` must be
+regenerated after any edit to the files they list; `tools/manifest.py --write`
+does both in the same format as Afterglow's `make-manifest.sh`. Use `--force`
+only when you intentionally changed a vendored file and want upstream to
+replace it.
 `tools/update_afterglow.py --apply` also regenerates `src/afterglow_fast.js`;
 if you change the generator, run `py tools/build_fast_engine.py --write`.
 
@@ -248,8 +256,8 @@ someone else's offsets.
 
 See `PAYLOADS.md` for the full per-firmware matrix.
 
-- `afterglow/goldhen.bin` - GoldHEN, bundled by Afterglow. Recommended for
-  12.00-14.02.
+- `afterglow/goldhen.bin` - GoldHEN **v2.4b18.14**, bundled by Afterglow.
+  Recommended for 12.00-14.02.
 - `afterglow/hen.bin` - ps4-hen, bundled by Afterglow. The copy is patched for
   the 14.00 `sceSblPfsSetKeys` address; see `afterglow/TECHNICAL.md`.
 - `src/ps4/payload.bin` - the raw payload used by the legacy Wobkot chain
@@ -279,7 +287,8 @@ engine no longer matches upstream; rerun `py tools/update_afterglow.py
 | `No offsets for this firmware` | Afterglow has no exact table for that firmware. Do not force it; wait for an upstream table or use a supported firmware. |
 | chain stops at validation | The WebKit offsets did not match. Use **Afterglow**; the kernel was not touched. |
 | Already jailbroken | The rwx probe found an open kernel from an earlier success on this boot. Reboot before another run. |
-| Page keeps an old build | The server already sends no-cache. Reopen the page; if needed, clear the browser cache. |
+| "not enough free system memory" prompt | The first spray crossed the heap limit on this boot. Press OK; the page reloads and retries with smaller buffers on its own. |
+| Page keeps an old build | On GitHub Pages wait a minute for the deploy, then reopen. The cache manifests auto-invalidate on content changes; locally, `host.py` already sends no-cache. |
 | Port 8000 in use | `py host.py --port 8080` |
 | Console cannot reach the PC | Allow Python through Windows Firewall on the private network; both devices must be on the same LAN. |
 | Browser forces HTTPS | Use the exact `http://...` URL printed by `host.py`. The default server is HTTP; `--https` is optional and uses the bundled localhost certificate. |
@@ -315,7 +324,8 @@ Only run it on hardware you own and on firmware the toolkit lists as supported.
 - **Wobkot** - MIT, [ufm42/wobkot](https://github.com/ufm42/wobkot). The
   Wobkot files retain their MIT license (`LICENSE.txt`).
 - **Afterglow** - AGPL-3.0, [well0nez/afterglow-web](https://github.com/well0nez/afterglow-web).
-  Vendored unmodified under `afterglow/`, including its `LICENSE`.
+  Vendored under `afterglow/` with intentional local changes (GoldHEN version
+  notice and the theme restyle), tracked in `tools/afterglow.lock.json`.
 - **raw13g / slopkit** - components inside Afterglow, under their own terms;
   see `afterglow/TECHNICAL.md` and `afterglow/LICENSE-raw13g`.
 - **GoldHEN** - SiSTRo and contributors. `goldhen.bin` is a third-party payload.
